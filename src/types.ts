@@ -4,6 +4,7 @@ export interface TracePoint {
   lng: number;
   lat: number;
   time?: number;
+  duration?: number;
   meta?: Record<string, unknown>;
 }
 
@@ -44,6 +45,7 @@ export interface TracePlayerOptions {
   mode?: PlaybackMode;
   playbackRate?: number;
   durationMs?: number;
+  singleDuration?: number;
   loop?: boolean;
   autoPlay?: boolean;
   autoRotate?: boolean;

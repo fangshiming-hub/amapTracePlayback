@@ -53,6 +53,10 @@ body {
   margin-bottom: 14px;
 }
 
+.scenario-controls button {
+  flex: 1 1 130px;
+}
+
 button {
   border: 0;
   padding: 10px 14px;
@@ -75,6 +79,11 @@ button.ghost {
 
 button.ghost:hover {
   background: rgba(15, 109, 79, 0.18);
+}
+
+button.active {
+  background: var(--accent-strong);
+  color: white;
 }
 
 .progress-block {

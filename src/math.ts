@@ -6,6 +6,7 @@ export interface NormalizedPoint {
   lng: number;
   lat: number;
   time: number | null;
+  duration: number | null;
 }
 
 export interface Segment {
@@ -26,7 +27,7 @@ export interface TimelineData {
 export function normalizePoints(points: TraceLikePoint[]): NormalizedPoint[] {
   return points.map((point) => {
     if (Array.isArray(point)) {
-      return { lng: point[0], lat: point[1], time: null };
+      return { lng: point[0], lat: point[1], time: null, duration: null };
     }
     return normalizeTracePoint(point);
   });
@@ -36,14 +37,16 @@ function normalizeTracePoint(point: TracePoint): NormalizedPoint {
   return {
     lng: point.lng,
     lat: point.lat,
-    time: typeof point.time === "number" ? point.time : null
+    time: typeof point.time === "number" ? point.time : null,
+    duration: typeof point.duration === "number" ? point.duration : null
   };
 }
 
 export function buildTimeline(
   points: NormalizedPoint[],
   mode: "time" | "distance",
-  fallbackDurationMs?: number
+  fallbackDurationMs?: number,
+  singleDuration?: number
 ): TimelineData {
   if (points.length < 2) {
     throw new Error("Trace player requires at least 2 points.");
@@ -52,10 +55,10 @@ export function buildTimeline(
   const segments: Segment[] = [];
   const distances = points.slice(1).map((point, index) => getDistance(points[index], point));
   const totalDistance = distances.reduce((sum, value) => sum + value, 0);
-  const useFallbackDuration = shouldUseFallbackDuration(points, mode, fallbackDurationMs);
+  const useFallbackDuration = shouldUseFallbackDuration(points, mode, fallbackDurationMs, singleDuration);
 
-  if (mode === "time" && !useFallbackDuration && !points.every((point) => typeof point.time === "number")) {
-    throw new Error('Time mode requires point.time on all points or a fallback "durationMs".');
+  if (mode === "time" && !useFallbackDuration && !canBuildTimeTimeline(points, singleDuration)) {
+    throw new Error('Time mode requires point.duration, singleDuration, point.time, or a fallback "durationMs".');
   }
 
   let currentOffsetMs = 0;
@@ -71,7 +74,8 @@ export function buildTimeline(
       distance,
       totalDistance,
       mode,
-      fallbackDurationMs
+      fallbackDurationMs,
+      singleDuration
     });
 
     if (useFallbackDuration && typeof fallbackDurationMs === "number" && isLastSegment) {
@@ -97,10 +101,23 @@ export function buildTimeline(
   };
 }
 
+function canBuildTimeTimeline(points: NormalizedPoint[], singleDuration?: number): boolean {
+  if (typeof singleDuration === "number") {
+    return true;
+  }
+  return points.every((point, index) => {
+    if (index === points.length - 1) {
+      return true;
+    }
+    return typeof point.duration === "number" || typeof point.time === "number";
+  }) && points.slice(1).every((point) => typeof point.time === "number");
+}
+
 function shouldUseFallbackDuration(
   points: NormalizedPoint[],
   mode: "time" | "distance",
-  fallbackDurationMs?: number
+  fallbackDurationMs?: number,
+  singleDuration?: number
 ): boolean {
   if (typeof fallbackDurationMs !== "number") {
     return false;
@@ -110,7 +127,11 @@ function shouldUseFallbackDuration(
     return true;
   }
 
-  return !points.every((point) => typeof point.time === "number");
+  if (typeof singleDuration === "number") {
+    return false;
+  }
+
+  return !canBuildTimeTimeline(points, singleDuration);
 }
 
 function getSegmentDuration(args: {
@@ -120,10 +141,20 @@ function getSegmentDuration(args: {
   totalDistance: number;
   mode: "time" | "distance";
   fallbackDurationMs?: number;
+  singleDuration?: number;
 }): number {
-  const { index, points, distance, totalDistance, mode, fallbackDurationMs } = args;
+  const { index, points, distance, totalDistance, mode, fallbackDurationMs, singleDuration } = args;
 
   if (mode === "time") {
+    const pointDuration = points[index].duration;
+    if (typeof pointDuration === "number") {
+      return Math.max(pointDuration, 0);
+    }
+
+    if (typeof singleDuration === "number") {
+      return Math.max(singleDuration, 0);
+    }
+
     const startTime = points[index].time;
     const endTime = points[index + 1].time;
     if (typeof startTime === "number" && typeof endTime === "number") {

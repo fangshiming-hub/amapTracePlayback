@@ -1,17 +1,17 @@
-# Event API
+# 事件 API
 
-`amap-trace-player` exposes events through:
+`amap-trace-player` 通过下面的方式订阅事件：
 
 ```ts
 const off = player.on(eventName, handler);
 off();
 ```
 
-The returned function unsubscribes the handler.
+返回的函数用于取消订阅。
 
-## Snapshot Payload
+## 快照载荷
 
-The following events all receive a `PlaybackSnapshot`:
+下面这些事件的回调参数都是 `PlaybackSnapshot`：
 
 - `play`
 - `pause`
@@ -34,42 +34,42 @@ interface PlaybackSnapshot {
 }
 ```
 
-## Events
+## 事件说明
 
 ### `play`
-Fired when playback enters the `playing` state.
+播放器进入 `playing` 状态时触发。
 
 ### `pause`
-Fired when playback is paused.
-Use it to update button state, status text, or logs.
+播放器暂停时触发。
+可用于更新按钮状态、状态文案或日志。
 
 ### `resume`
-Fired when a paused playback starts moving again.
+播放器从暂停状态恢复播放时触发。
 
 ### `reset`
-Fired when playback rewinds to the starting point and state becomes `idle`.
-A `tick` event is emitted immediately after it so the UI can re-render.
+播放器回到起点并切换为 `idle` 状态时触发。
+触发后会立即再触发一次 `tick`，便于 UI 和覆盖物重新渲染。
 
 ### `stop`
-Fired when playback is stopped and rewound to the start.
-Unlike `reset`, this is intended as a user-facing stop action.
+播放器停止并回到起点时触发。
+它和 `reset` 类似，但语义上更偏“用户主动停止播放”。
 
 ### `seek`
-Fired after `seek()` or `seekTo()` changes the current playback position.
-A `tick` event is emitted immediately after it.
+调用 `seek()` 或 `seekTo()` 改变当前位置后触发。
+触发后会立即再触发一次 `tick`。
 
 ### `tick`
-Fired on every playback frame.
-Also fired after `seek()` / `seekTo()` / `reset()`.
-This is the primary event for progress bars, position labels, and live UI.
+播放过程中的逐帧更新事件。
+在 `seek()` / `seekTo()` / `reset()` 后也会触发。
+它是更新进度条、当前位置、地图覆盖物的主事件。
 
 ### `finish`
-Fired when playback reaches the final point in non-loop mode.
+非循环模式下，播放到最后一个点时触发。
 
 ### `point`
-Fired when playback crosses a trajectory point during normal playback.
-It does not fire on `seek`, `reset`, or `stop`.
-If one frame crosses multiple points, events are emitted in ascending index order.
+正常播放过程中，经过轨迹点时触发。
+它不会在 `seek`、`reset`、`stop` 时触发。
+如果某一帧跨过多个点，会按索引从小到大依次触发。
 
 ```ts
 interface PointEventPayload {
@@ -79,18 +79,18 @@ interface PointEventPayload {
 ```
 
 ### `error`
-Reserved for future runtime error delivery.
-The current version may throw directly for invalid usage such as calling methods after `destroy()`.
+预留给未来的运行时错误派发。
+当前版本在一些非法调用场景下会直接抛错，例如实例 `destroy()` 之后继续调用方法。
 
-## Example
+## 示例
 
 ```ts
 player.on("pause", (snapshot) => {
-  console.log("paused at", snapshot.elapsedMs);
+  console.log("暂停于", snapshot.elapsedMs);
 });
 
 player.on("point", ({ index, snapshot }) => {
-  console.log("crossed point index:", index, snapshot.lng, snapshot.lat);
+  console.log("经过点索引", index, snapshot.lng, snapshot.lat);
 });
 
 player.on("tick", (snapshot) => {

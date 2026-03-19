@@ -51,7 +51,7 @@ export class TracePlayer {
     this.loop = options.loop ?? false;
     this.playbackRate = sanitizePlaybackRate(options.playbackRate ?? 1);
     const normalizedPoints = normalizePoints(options.points);
-    this.timeline = buildTimeline(normalizedPoints, options.mode ?? "distance", options.durationMs);
+    this.timeline = buildTimeline(normalizedPoints, options.mode ?? "distance", options.durationMs, options.singleDuration);
 
     if (options.autoPlay) {
       this.play();
@@ -313,3 +313,4 @@ function findSegmentIndex(segments: Segment[], elapsedMs: number): number {
   }
   return lastIndex;
 }
+

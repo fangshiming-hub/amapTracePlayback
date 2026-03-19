@@ -103,6 +103,42 @@ run("time mode uses point timestamps to build duration", () => {
   assert.equal(snapshot.progress, 0.5);
 });
 
+run("time mode prefers point duration over singleDuration", () => {
+  const player = new TracePlayer({
+    points: [
+      { lng: 116.397428, lat: 39.90923, duration: 1000 },
+      { lng: 116.398428, lat: 39.91023, duration: 2000 },
+      { lng: 116.399428, lat: 39.91123 }
+    ],
+    mode: "time",
+    singleDuration: 500
+  });
+
+  assert.equal(player.getDuration(), 3000);
+  player.seekTo(1500);
+  const snapshot = player.getSnapshot();
+  assert.equal(snapshot.progress, 0.5);
+  assert.equal(snapshot.pointIndex, 1);
+});
+
+run("time mode falls back to singleDuration when point duration is missing", () => {
+  const player = new TracePlayer({
+    points: [
+      [116.397428, 39.90923],
+      [116.398428, 39.91023],
+      [116.399428, 39.91123]
+    ],
+    mode: "time",
+    singleDuration: 800
+  });
+
+  assert.equal(player.getDuration(), 1600);
+  player.seekTo(800);
+  const snapshot = player.getSnapshot();
+  assert.equal(snapshot.pointIndex, 1);
+  assert.equal(snapshot.progress, 0.5);
+});
+
 run("playback rate changes affect elapsed time while playing", () => {
   const clock = new FakeClock();
 
@@ -320,3 +356,5 @@ if (failed) {
 } else {
   console.log(`Completed ${tests.length} tests.`);
 }
+
+
