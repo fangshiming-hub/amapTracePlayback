@@ -23,8 +23,16 @@ const map = new AMap.Map("map", {
   viewMode: "3D"
 });
 
-const polyline = new AMap.Polyline({
+const remainingPolyline = new AMap.Polyline({
   path: tracePoints,
+  strokeColor: "#86a896",
+  strokeOpacity: 0.55,
+  strokeWeight: 10,
+  lineJoin: "round"
+});
+
+const passedPolyline = new AMap.Polyline({
+  path: [tracePoints[0]],
   strokeColor: "#0f6d4f",
   strokeWeight: 10,
   lineJoin: "round",
@@ -38,13 +46,15 @@ const marker = new AMap.Marker({
   offset: new AMap.Pixel(-6, -16)
 });
 
-map.add([polyline, marker]);
-map.setFitView([polyline]);
+map.add([remainingPolyline, passedPolyline, marker]);
+map.setFitView([remainingPolyline]);
 
 const player = new AMapTracePlayer({
   map,
   marker,
   follow: true,
+  passedPolyline,
+  remainingPolyline,
   points: tracePoints,
   mode: "distance",
   durationMs: 12000,

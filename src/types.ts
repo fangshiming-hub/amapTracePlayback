@@ -58,8 +58,14 @@ export interface AMapLikeMap {
   setCenter(position: TraceCoordinate): void;
 }
 
+export interface AMapLikePolyline {
+  setPath(path: TraceCoordinate[]): void;
+}
+
 export interface AMapAdapterOptions {
   marker: AMapLikeMarker;
   map?: AMapLikeMap;
   follow?: boolean;
+  passedPolyline?: AMapLikePolyline;
+  remainingPolyline?: AMapLikePolyline;
 }

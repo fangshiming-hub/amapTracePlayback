@@ -4,6 +4,7 @@ export type {
   AMapAdapterOptions,
   AMapLikeMap,
   AMapLikeMarker,
+  AMapLikePolyline,
   PlaybackMode,
   PlaybackSnapshot,
   PointEventPayload,

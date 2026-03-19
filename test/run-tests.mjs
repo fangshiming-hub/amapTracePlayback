@@ -215,10 +215,12 @@ run("reset returns player to the initial state while paused", () => {
   }
 });
 
-run("AMap adapter updates marker and map follow on seek", () => {
+run("AMap adapter updates marker, follow map, and split polylines without changing shape", () => {
   const positions = [];
   const centers = [];
   const angles = [];
+  const passedPaths = [];
+  const remainingPaths = [];
 
   const marker = {
     setPosition(position) {
@@ -235,20 +237,40 @@ run("AMap adapter updates marker and map follow on seek", () => {
     }
   };
 
+  const passedPolyline = {
+    setPath(path) {
+      passedPaths.push(path);
+    }
+  };
+
+  const remainingPolyline = {
+    setPath(path) {
+      remainingPaths.push(path);
+    }
+  };
+
   const player = new AMapTracePlayer({
     marker,
     map,
     follow: true,
+    passedPolyline,
+    remainingPolyline,
     points: [
-      [116.397428, 39.90923],
-      [116.398428, 39.91023]
+      { lng: 116.397428, lat: 39.90923, time: 0 },
+      { lng: 116.398428, lat: 39.91023, time: 500 },
+      { lng: 116.399428, lat: 39.91123, time: 1000 }
     ],
-    mode: "distance",
-    durationMs: 1000
+    mode: "time"
   });
 
   assert.equal(positions.length, 1);
   assert.equal(centers.length, 1);
+  assert.deepEqual(passedPaths[0], [[116.397428, 39.90923]]);
+  assert.deepEqual(remainingPaths[0], [
+    [116.397428, 39.90923],
+    [116.398428, 39.91023],
+    [116.399428, 39.91123]
+  ]);
 
   player.seek(0.5);
 
@@ -256,6 +278,29 @@ run("AMap adapter updates marker and map follow on seek", () => {
   assert.equal(centers.length, 2);
   assert.equal(angles.length, 2);
   assert.deepEqual(positions[1], centers[1]);
+  assert.deepEqual(passedPaths.at(-1), [
+    [116.397428, 39.90923],
+    [116.398428, 39.91023]
+  ]);
+  assert.deepEqual(remainingPaths.at(-1), [
+    [116.398428, 39.91023],
+    [116.399428, 39.91123]
+  ]);
+
+  player.seek(0.75);
+  assert.equal(passedPaths.at(-1).length, 3);
+  assert.deepEqual(passedPaths.at(-1)[0], [116.397428, 39.90923]);
+  assert.deepEqual(passedPaths.at(-1)[1], [116.398428, 39.91023]);
+  assert.equal(remainingPaths.at(-1).length, 2);
+  assert.deepEqual(remainingPaths.at(-1)[1], [116.399428, 39.91123]);
+
+  player.reset();
+  assert.deepEqual(passedPaths.at(-1), [[116.397428, 39.90923]]);
+  assert.deepEqual(remainingPaths.at(-1), [
+    [116.397428, 39.90923],
+    [116.398428, 39.91023],
+    [116.399428, 39.91123]
+  ]);
 });
 
 let failed = false;

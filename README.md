@@ -8,6 +8,7 @@ A trace playback package for AMap-focused projects. The first version provides a
 - loop playback
 - marker rotation and optional map follow
 - `point` events when playback crosses a trajectory point
+- optional passed / remaining polyline rendering in the AMap adapter
 
 ## Install
 
@@ -42,7 +43,7 @@ Then run:
 npm run example:env
 ```
 
-The example uses a local Node server to expose `AMAP_JSAPI_KEY` to the browser through `/env.js`, and the page loads AMap 2.0 with a plain `<script>` flow instead of bundler plugins. The example panel now includes a live event log so you can observe `pause`, `reset`, `point`, and `finish` directly.
+The example uses a local Node server to expose `AMAP_JSAPI_KEY` to the browser through `/env.js`, and the page loads AMap 2.0 with a plain `<script>` flow instead of bundler plugins. The example panel includes a live event log, and the map now shows passed / remaining trajectory segments separately.
 
 ## Usage
 
@@ -53,6 +54,8 @@ const player = new AMapTracePlayer({
   marker,
   map,
   follow: true,
+  passedPolyline,
+  remainingPolyline,
   mode: "distance",
   durationMs: 60000,
   playbackRate: 0.5,
