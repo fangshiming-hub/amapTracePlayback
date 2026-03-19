@@ -1,0 +1,142 @@
+:root {
+  color-scheme: light;
+  --bg: #eef3e8;
+  --panel: rgba(245, 241, 230, 0.94);
+  --text: #1b2b1f;
+  --muted: #536458;
+  --accent: #0f6d4f;
+  --accent-strong: #083e30;
+  --line: rgba(27, 43, 31, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "PingFang SC", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(15, 109, 79, 0.18), transparent 32%),
+    linear-gradient(135deg, #f4f0e4 0%, #d8e6dc 100%);
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+}
+
+.panel h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.panel p {
+  margin: 0 0 18px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+button {
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+button:hover {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+button.ghost {
+  background: rgba(15, 109, 79, 0.12);
+  color: var(--accent-strong);
+}
+
+button.ghost:hover {
+  background: rgba(15, 109, 79, 0.18);
+}
+
+.progress-block {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+#status,
+#event-log {
+  margin: 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+
+.event-section {
+  margin-top: 16px;
+}
+
+.event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#event-log {
+  min-height: 180px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.map-wrap {
+  padding: 18px;
+}
+
+#map {
+  width: 100%;
+  height: calc(100vh - 36px);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(19, 44, 31, 0.18);
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #map {
+    height: 60vh;
+  }
+}

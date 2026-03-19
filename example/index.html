@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>amap-trace-player Example</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="panel">
+        <h1>amap-trace-player</h1>
+        <p>高德 2.0 通过 script 动态加载，Key 来自环境变量 `AMAP_JSAPI_KEY`。</p>
+        <div class="controls">
+          <button id="play">播放</button>
+          <button id="pause">暂停</button>
+          <button id="resume">继续</button>
+          <button id="reset">重置</button>
+          <button id="stop">停止</button>
+        </div>
+        <div class="controls">
+          <button data-rate="0.25">0.25x</button>
+          <button data-rate="0.5">0.5x</button>
+          <button data-rate="1">1x</button>
+          <button data-rate="2">2x</button>
+          <button data-rate="4">4x</button>
+        </div>
+        <label class="progress-block" for="progress">
+          <span>进度</span>
+          <input id="progress" type="range" min="0" max="1000" value="0" />
+        </label>
+        <pre id="status">loading...</pre>
+        <section class="event-section">
+          <div class="event-head">
+            <span>事件日志</span>
+            <button id="clear-log" class="ghost">清空</button>
+          </div>
+          <pre id="event-log">waiting for events...</pre>
+        </section>
+      </aside>
+      <main class="map-wrap">
+        <div id="map"></div>
+      </main>
+    </div>
+
+    <script src="/env.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

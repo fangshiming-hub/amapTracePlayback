@@ -1,0 +1,42 @@
+{
+  "name": "amap-trace-player",
+  "version": "0.1.0",
+  "description": "A trace playback core package for AMap with seek, pause, resume and playback-rate control.",
+  "keywords": [
+    "amap",
+    "trace",
+    "playback",
+    "player",
+    "map"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "clean": "powershell -NoProfile -Command \"if (Test-Path dist) { Remove-Item -Recurse -Force dist }\"",
+    "example": "npm run build && node example/server.mjs",
+    "example:env": "npm run build && node --env-file=.env example/server.mjs",
+    "postbuild": "powershell -NoProfile -Command \"Set-Content -Path dist/cjs/package.json -Value '{\\\"type\\\":\\\"commonjs\\\"}'\"",
+    "test": "npm run build && node test/run-tests.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
