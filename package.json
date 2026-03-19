@@ -1,5 +1,5 @@
 {
-  "name": "amap-trace-player",
+  "name": "@weishiren/amap-trace-player",
   "version": "0.1.0",
   "description": "A trace playback core package for AMap with seek, pause, resume and playback-rate control.",
   "keywords": [
@@ -9,6 +9,12 @@
     "player",
     "map"
   ],
+  "author": "weishiren",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fangshiming-hub/amapTracePlayback.git"
+  },
+  "homepage": "https://github.com/fangshiming-hub/amapTracePlayback#readme",
   "license": "MIT",
   "type": "module",
   "main": "./dist/cjs/index.js",
