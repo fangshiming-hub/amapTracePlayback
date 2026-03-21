@@ -1,6 +1,6 @@
 {
   "name": "@weishiren/amap-trace-player",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A trace playback core package for AMap with seek, pause, resume and playback-rate control.",
   "keywords": [
     "amap",
