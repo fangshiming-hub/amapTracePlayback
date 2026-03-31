@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百度地图轨迹回放示例</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3e8;
+      --panel: rgba(245, 241, 230, 0.94);
+      --text: #1b2b1f;
+      --muted: #536458;
+      --accent: #0f6d4f;
+      --accent-strong: #083e30;
+      --line: rgba(27, 43, 31, 0.14);
+      --warning-bg: #fffbe6;
+      --warning-border: #ffe58f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", "PingFang SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(15, 109, 79, 0.18), transparent 32%),
+        linear-gradient(135deg, #f4f0e4 0%, #d8e6dc 100%);
+    }
+
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+    }
+
+    .panel {
+      padding: 20px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .note {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .note a {
+      color: #1890ff;
+    }
+
+    .note code {
+      background: rgba(0,0,0,0.05);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    button.ghost {
+      background: rgba(15, 109, 79, 0.12);
+      color: var(--accent-strong);
+    }
+
+    button.ghost:hover {
+      background: rgba(15, 109, 79, 0.18);
+    }
+
+    button.active {
+      background: var(--accent-strong);
+      color: white;
+    }
+
+    button.small {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    #status {
+      margin: 8px 0 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.6;
+      font-family: "Consolas", "Monaco", monospace;
+    }
+
+    .event-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .event-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .event-head span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #event-log {
+      flex: 1;
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-y: auto;
+      font-family: "Consolas", "Monaco", monospace;
+    }
+
+    .map-wrap {
+      padding: 16px;
+      height: 100vh;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(19, 44, 31, 0.18);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+
+      .panel {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: 50vh;
+      }
+
+      .map-wrap {
+        height: 50vh;
+        padding: 8px;
+      }
+
+      #map {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <h1>🗺️ 百度地图轨迹回放</h1>
+
+      <div class="note">
+        <strong>提示：</strong>需要在
+        <a href="https://lbsyun.baidu.com/apiconsole/key" target="_blank">百度开放平台</a>
+        申请 AK，并设置环境变量 <code>BAIDU_MAP_AK</code>
+      </div>
+
+      <div class="section-title">场景切换</div>
+      <div class="controls scenario-controls">
+        <button id="scenario-distance" class="active">按距离播放</button>
+        <button id="scenario-time" class="ghost">按时间播放</button>
+      </div>
+
+      <div class="section-title">播放控制</div>
+      <div class="controls">
+        <button id="play">▶️ 播放</button>
+        <button id="pause">⏸️ 暂停</button>
+        <button id="resume">▶️ 继续</button>
+        <button id="reset">⏮️ 重置</button>
+        <button id="stop">⏹️ 停止</button>
+      </div>
+
+      <div class="section-title">播放倍速</div>
+      <div class="controls">
+        <button data-rate="0.5">0.5x</button>
+        <button data-rate="1" class="active">1x</button>
+        <button data-rate="2">2x</button>
+        <button data-rate="4">4x</button>
+      </div>
+
+      <div class="section-title">进度控制</div>
+      <input type="range" id="progress" min="0" max="1000" value="0">
+
+      <div id="status">加载中...</div>
+
+      <div class="event-section">
+        <div class="event-head">
+          <span>事件日志</span>
+          <button id="clear-log" class="ghost small">清空</button>
+        </div>
+        <pre id="event-log">waiting for events...</pre>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <script type="module" src="baidu-main.js"></script>
+</body>
+</html>

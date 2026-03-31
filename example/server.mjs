@@ -8,9 +8,11 @@ const rootDir = fileURLToPath(new URL("..", import.meta.url));
 const exampleDir = join(rootDir, "example");
 const port = Number(process.env.PORT || 3000);
 const amapKey = process.env.AMAP_JSAPI_KEY;
+const baiduMapAk = process.env.BAIDU_MAP_AK;
 
-if (!amapKey) {
-  console.error("Missing AMAP_JSAPI_KEY. Start with `node --env-file=.env example/server.mjs` or export it in your shell.");
+if (!amapKey && !baiduMapAk) {
+  console.error("Missing AMAP_JSAPI_KEY and BAIDU_MAP_AK. At least one key is required.");
+  console.error("Start with `node --env-file=.env example/server.mjs` or export them in your shell.");
   process.exit(1);
 }
 
@@ -27,6 +29,12 @@ createServer(async (req, res) => {
   if (url.pathname === "/env.js") {
     res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
     res.end(`window.__AMAP_JSAPI_KEY__ = ${JSON.stringify(amapKey)};`);
+    return;
+  }
+
+  if (url.pathname === "/baidu-env.js") {
+    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
+    res.end(`window.__BAIDU_MAP_AK__ = ${JSON.stringify(baiduMapAk)};`);
     return;
   }
 
